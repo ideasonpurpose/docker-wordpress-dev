@@ -22,7 +22,22 @@ services:
       sh -c '
         echo &&
         echo -e "🧙‍  Formatting shell scripts in \033[36m./bin\033[0m with shfmt" && 
-        shfmt -l -i 2 -w /mnt && 
+        shfmt -l -i 2 -w /mnt &&
+        echo -e "✨  All done!" &&
+        echo'
+
+  # Wrapper for the hadolint docker image
+  # Lints the Dockerfile
+  # https://hub.docker.com/r/hadolint/hadolint
+  hadolint:
+    image: hadolint/hadolint:latest-alpine
+    volumes:
+      - ./Dockerfile:/mnt/Dockerfile:ro
+    command: |
+      sh -c '
+        echo &&
+        echo -e "🔍  Linting \033[36m./Dockerfile\033[0m with hadolint" &&
+        hadolint /mnt/Dockerfile &&
         echo -e "✨  All done!" &&
         echo'
 

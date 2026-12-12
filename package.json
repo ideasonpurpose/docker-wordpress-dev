@@ -11,6 +11,8 @@
   ],
   "scripts": {
     "bump": "pnpm run wordpress:bump",
+    "hadolint": "docker compose run --rm hadolint",
+    "lint": "pnpm run shfmt && pnpm run hadolint",
     "shfmt": "docker compose run --rm shfmt",
     "version": "version-everything && git add -u",
     "wordpress:bump": "docker compose run --rm bump-wp"
