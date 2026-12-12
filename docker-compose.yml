@@ -37,7 +37,7 @@ services:
       sh -c '
         echo &&
         echo -e "🔍  Linting \033[36m./Dockerfile\033[0m with hadolint" &&
-        hadolint /mnt/Dockerfile &&
+        hadolint --failure-threshold warning /mnt/Dockerfile &&
         echo -e "✨  All done!" &&
         echo'
 

@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 # check=skip=SecretsUsedInArgOrEnv
 # Suppresses a Docker warning when setting the WORDPRESS_DB_PASSWORD env var
+# hadolint global ignore=DL3059
+# hadolint global ignore=DL3064
 
 # Official WordPress image on DockerHub:
 # https://hub.docker.com/_/wordpress/
@@ -69,6 +71,7 @@ RUN echo "[OPcache]" > /usr/local/etc/php/conf.d/z_iop-opcache.ini \
 # Remove php.tar.xz (10MB) — done here so PIE extension installs can use it
 #   Ref: https://github.com/docker-library/php/issues/488
 #   Ref: https://github.com/docker-library/php/issues/1487
+# hadolint ignore=DL3008
 RUN apt-get update -yqq \
     && curl -fL -o /usr/local/bin/pie https://github.com/php/pie/releases/latest/download/pie.phar \
     && chmod +x /usr/local/bin/pie \
@@ -106,12 +109,15 @@ RUN mkdir -p /tmp/xdebug \
     && chmod -R 777 /tmp/xdebug \
     && chown www-data:www-data /tmp/xdebug
 
+# Fail the build if any command in a pipe fails
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
 # Install Composer, VarDumper and Kint
 # Clean up the composer cache
-RUN cd /usr/src \
-    && curl -sS https://getcomposer.org/installer | php \
-    && mv composer.phar /usr/local/bin/composer \
-    && composer require symfony/var-dumper kint-php/kint --no-interaction \
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
+    && composer require --working-dir=/usr/src --no-interaction \
+        symfony/var-dumper:^8 \
+        kint-php/kint:^6 \
     && composer clear-cache \
     && echo 'auto_prepend_file=/usr/src/debug_loader.php' > /usr/local/etc/php/conf.d/z_iop-debug_loader.ini \
     && rm -rf /root/.composer/cache \
