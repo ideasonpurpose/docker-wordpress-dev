@@ -1,7 +1,7 @@
 # WordPress local development with Docker
 
 <h4>
-Version 2.0.4
+Version 2.0.5
 <!-- WPVERSION -->- WordPress 7.2
 </h4>
 
