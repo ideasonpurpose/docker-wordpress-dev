@@ -32,6 +32,8 @@
       "bin/docker-entrypoint-iop.sh",
       "bin/permissions.sh",
       "bin/pull.sh",
+      "bin/ssh-target.sh",
+      "bin/stage.sh",
       "Dockerfile",
       "README.md"
     ]

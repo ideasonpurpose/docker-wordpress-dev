@@ -129,6 +129,23 @@ Works with WP Engine and Kinsta. For Kinsta, database dumps must be created manu
 
 Kinsta and WP Engine nginx configurations will not serve `*.sql` files to web requests. The `db_user`, `db_password`, and `db_name` values are already in `wp-config.php`.
 
+### stage
+
+Syncs the built theme (`wp-content/themes/$THEME/`) to each staging server with `rsync --delete`, then runs `wp theme activate $THEME` there. Staging only — never point it at production.
+
+Each target `n` uses `STAGE_n_`-prefixed versions of the SSH variables above, which work the same way:
+
+| Variable                     | Description                         |
+| ---------------------------- | ----------------------------------- |
+| `STAGE_n_SSH_LOGIN`          | Connection string, like `SSH_LOGIN` |
+| `STAGE_n_SSH_USER`           | Overrides user                      |
+| `STAGE_n_SSH_HOST`           | Overrides host                      |
+| `STAGE_n_SSH_PORT`           | Overrides port (default: 22)        |
+| `STAGE_n_SSH_WP_CONTENT_DIR` | Path to remote `wp-content`         |
+| `STAGE_n_SSH_KEY_PATH`       | Local path to private key           |
+
+Targets without a login or host are skipped. Keys arrive as the secret `/run/secrets/STAGE_n_SSH_KEY`; if it is empty, the default SSH key settings are used.
+
 ### permissions
 
 Corrects ownership and permissions for known project files. Called with `OWNER_GROUP` set to `"$UID:$GID"`. Iterates over top-level tooling files, `_db`, `wp-content`, and ACF JSON directories.
