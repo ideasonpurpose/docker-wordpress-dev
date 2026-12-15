@@ -60,17 +60,47 @@ if grep -q "BEGIN RSA PRIVATE KEY" /ssh_keys/id_rsa; then
 fi
 
 #
-# Split $SSH_LOGIN into $_USER, $_HOST and $_PORT, apply SSH_* overrides and set $_WP_CONTENT
+# Try to split the $SSH_LOGIN string into $_USER, $_HOST and $_PORT
 #
-# shellcheck source=bin/ssh-target.sh
-source /usr/local/bin/ssh-target.sh
-if iop_ssh_target ""; then
+if [[ $SSH_LOGIN =~ ([^ @]+)@([^ ]+)( +-p +([0-9]+))?$ ]]; then
   echo
   echo -e "🤖  ${GOLD}Parsing ${MAGENTA}${SSH_LOGIN}${RESET}"
   echo
+  _USER=${BASH_REMATCH[1]}
+  _HOST=${BASH_REMATCH[2]}
+  _PORT=${BASH_REMATCH[4]:-22}
 else
   echo
   echo -e "${FAIL}Unable to parse SSH_LOGIN $SSH_LOGIN"
+fi
+
+#
+# Override $_USER if $SSH_USER is set
+#
+if [[ -n "$SSH_USER" ]]; then
+  _USER=${SSH_USER}
+fi
+
+#
+# Override $_HOST if $SSH_HOST is set
+#
+if [[ -n "$SSH_HOST" ]]; then
+  _HOST=${SSH_HOST}
+fi
+
+#
+# Override $_PORT if $SSH_PORT is set
+#
+if [[ -n "$SSH_PORT" ]]; then
+  _PORT=${SSH_PORT}
+fi
+
+#
+# Set the path to wp-content if $SSH_WP_CONTENT_DIR is not set
+if [[ -z "$SSH_WP_CONTENT_DIR" ]]; then
+  _WP_CONTENT="sites/${_USER}/wp-content"
+else
+  _WP_CONTENT="${SSH_WP_CONTENT_DIR}"
 fi
 
 echo -e "        ${CYAN}_USER${RESET}: ${MAGENTA}${_USER}${RESET}"
