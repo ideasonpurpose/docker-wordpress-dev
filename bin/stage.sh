@@ -27,14 +27,19 @@ if [[ -z $THEME || $THEME == */* || $THEME == .* || ! -d $THEME_DIR ]]; then
   exit 1
 fi
 
+# Single-quote a value for the remote shell
+sq() {
+  local q="'\\''"
+  printf "'%s'" "${1//\'/$q}"
+}
+
 STATUS=0
+TARGETS=0
 for n in $(compgen -v | sed -nE 's/^STAGE_([0-9]+)_.*/\1/p' | sort -nu); do
   login="STAGE_${n}_SSH_LOGIN"
   host="STAGE_${n}_SSH_HOST"
-  if [[ -z ${!login} && -z ${!host} ]]; then
-    echo "  STAGE_${n}: no login or host, skipping"
-    continue
-  fi
+  [[ -z ${!login} && -z ${!host} ]] && continue
+  TARGETS=$((TARGETS + 1))
 
   iop_ssh_target "STAGE_${n}_"
   if [[ -z $_USER || -z $_HOST ]]; then
@@ -62,12 +67,17 @@ for n in $(compgen -v | sed -nE 's/^STAGE_([0-9]+)_.*/\1/p' | sort -nu); do
     --exclude=/composer.lock --exclude=/docker-compose.yml --exclude=/package-lock.json \
     --exclude=/phpunit.xml --exclude='/coverage*' --exclude=node_modules --exclude='*.sql' \
     "${THEME_DIR}/" "${_USER}@${_HOST}:${_WP_CONTENT}/themes/${THEME}/" &&
-    "${SSH[@]}" "${_USER}@${_HOST}" wp --path="$(dirname "$_WP_CONTENT")" theme activate "$THEME" >/dev/null; then
+    "${SSH[@]}" "${_USER}@${_HOST}" "cd $(sq "$(dirname "${_WP_CONTENT%/}")") && wp theme activate $(sq "$THEME")" >/dev/null; then
     echo -e "${DONE}${_USER}@${_HOST}: ${THEME} synced and activated"
   else
     echo -e "${FAIL}${_USER}@${_HOST}: failed"
     STATUS=1
   fi
 done
+
+if ((TARGETS == 0)); then
+  echo -e "${FAIL}No STAGE_n_SSH_LOGIN configured in .env"
+  exit 1
+fi
 
 exit $STATUS
