@@ -65,7 +65,7 @@ for n in $(compgen -v | sed -nE 's/^STAGE_([0-9]+)_.*/\1/p' | sort -nu); do
   if rsync -azh --delete -e "${SSH[*]}" \
     --exclude=/src --exclude=/test --exclude=/tests --exclude=/CHANGELOG.md \
     --exclude=/composer.lock --exclude=/docker-compose.yml --exclude=/package-lock.json \
-    --exclude=/phpunit.xml --exclude='/coverage*' --exclude=node_modules --exclude='*.sql' \
+    --exclude=/phpunit.xml --exclude='/coverage*' --exclude=node_modules --exclude=.git --exclude='*.sql' \
     "${THEME_DIR}/" "${_USER}@${_HOST}:${_WP_CONTENT}/themes/${THEME}/" &&
     "${SSH[@]}" "${_USER}@${_HOST}" "cd $(sq "$(dirname "${_WP_CONTENT%/}")") && wp theme activate $(sq "$THEME")" >/dev/null; then
     echo -e "${DONE}${_USER}@${_HOST}: ${THEME} synced and activated"
