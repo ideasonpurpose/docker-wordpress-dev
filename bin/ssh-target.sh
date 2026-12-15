@@ -3,7 +3,7 @@
 # This script is a part of the ideasonpurpose/docker-wordpress-dev project
 # https://github.com/ideasonpurpose/docker-wordpress-dev
 #
-# Version: 2.0.5
+# Version: 2.1.0
 
 #
 # Sourced by pull.sh and stage.sh. Sets _USER, _HOST, _PORT and _WP_CONTENT from
